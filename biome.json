@@ -4,5 +4,8 @@
       "indentStyle": "space",
       "indentWidth": 2
     }
+  },
+  "files": {
+    "maxSize": 2000000
   }
 }
