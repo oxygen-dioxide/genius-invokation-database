@@ -8,6 +8,7 @@ namespace GenshinTcgMarkdown
             { "GCG_SKILL_TAG_E", "元素战技" },
             { "GCG_SKILL_TAG_Q", "元素爆发" },
             { "GCG_SKILL_TAG_PASSIVE", "被动" },
+            { "GCG_SKILL_TAG_VEHICLE", "特技" },
 
             { "GCG_COST_DICE_CRYO", "冰" },
             { "GCG_COST_DICE_PYRO", "火" },

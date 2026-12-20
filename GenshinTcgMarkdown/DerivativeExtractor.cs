@@ -25,13 +25,24 @@ namespace GenshinTcgMarkdown
             }
             result.Add(id);
             var tcgObject = versionData.IdToTcgObject[id];
-            List<int> childrenIds = cRegex.Matches(tcgObject.rawDescription)
-                .Select(m => int.Parse(m.Groups[1].Value))
-                .Concat(kRegex.Matches(tcgObject.rawDescription)
-                    .Where(m => versionData.KeywordIdMapping.ContainsKey(- int.Parse(m.Groups[1].Value)))
-                    .Select(m => versionData.KeywordIdMapping[- int.Parse(m.Groups[1].Value)])
-                )
-                .ToList();
+            var overrideEntry = versionData.specialCases.DerivativeOverrides
+                .FirstOrDefault(o => o.Object == id);
+            List<int> childrenIds;
+            if (overrideEntry != null)
+            {
+                // 该卡牌的衍生物由 SpecialCases 手动维护，不再解析描述文本
+                childrenIds = overrideEntry.Derivatives;
+            }
+            else
+            {
+                childrenIds = cRegex.Matches(tcgObject.rawDescription)
+                    .Select(m => int.Parse(m.Groups[1].Value))
+                    .Concat(kRegex.Matches(tcgObject.rawDescription)
+                        .Where(m => versionData.KeywordIdMapping.ContainsKey(- int.Parse(m.Groups[1].Value)))
+                        .Select(m => versionData.KeywordIdMapping[- int.Parse(m.Groups[1].Value)])
+                    )
+                    .ToList();
+            }
             foreach(var childId in childrenIds)
             {
                 Process(versionData, childId);

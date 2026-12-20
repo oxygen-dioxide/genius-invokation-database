@@ -2855,8 +2855,8 @@
           "name": "涉渡",
           "englishName": "Blazing Trail",
           "type": "GCG_SKILL_TAG_VEHICLE",
-          "rawDescription": "我方切换到下一个角色，将2个元素骰转换为$[K411]。（此技能释放后，我方可继续行动）",
-          "description": "我方切换到下一个角色，将2个元素骰转换为万能元素。（此技能释放后，我方可继续行动）",
+          "rawDescription": "我方切换到下一个角色，将2个元素骰转换为$[K411]。（使用此技能后，我方可继续行动）",
+          "description": "我方切换到下一个角色，将2个元素骰转换为万能元素。（使用此技能后，我方可继续行动）",
           "playCost": [],
           "targetList": [
             {
