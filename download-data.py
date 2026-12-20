@@ -11,7 +11,7 @@ import sys
 for version in sys.argv[1:]:
     for language in languages:
         for type in types:
-            url = f"https://static-data.7shengzhaohuan.online/api/v4/data/v{version}/{language}/{type}"
+            url = f"https://static-data.piovium.org/api/v5/data/v{version}/{language}/{type}"
             response = requests.get(url)
             if response.status_code == 200:
                 os.makedirs(f"data/{version}/{language}", exist_ok=True)
