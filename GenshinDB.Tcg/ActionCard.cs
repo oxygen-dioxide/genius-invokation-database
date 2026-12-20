@@ -8,5 +8,6 @@ namespace GenshinDB.Tcg
         public string[] tags;
         public int? relatedCharacterId;
         public List<Cost> playCost;
+        public List<Skill> skills = new();
     }
 }

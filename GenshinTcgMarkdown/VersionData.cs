@@ -40,6 +40,10 @@ namespace GenshinTcgMarkdown
             {
                 IdToTcgObject[actionCard.id] = actionCard;
                 NameToId[actionCard.name] = actionCard.id;
+                foreach (var skill in actionCard.skills ?? new List<Skill>())
+                {
+                    IdToTcgObject[skill.id] = skill;
+                }
                 if (actionCard.relatedCharacterId.HasValue)
                 {
                     int charId = actionCard.relatedCharacterId.Value;

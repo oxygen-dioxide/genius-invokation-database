@@ -49,7 +49,7 @@ foreach (string version in versions)
     string actionCardsPath = Path.Combine(versionFolder, "action_cards.json");
     string keywordsPath = Path.Combine(versionFolder, "keywords.json");
     
-    if (!File.Exists(charactersPath) || !File.Exists(entitiesPath) || !File.Exists(actionCardsPath))
+    if (!File.Exists(charactersPath) || !File.Exists(entitiesPath) || !File.Exists(keywordsPath))
     {
         Console.WriteLine($"  Missing required files, skipping.");
         continue;
@@ -61,12 +61,68 @@ foreach (string version in versions)
         
         var charactersJson = File.ReadAllText(charactersPath);
         var entitiesJson = File.ReadAllText(entitiesPath);
-        var actionCardsJson = File.ReadAllText(actionCardsPath);
         var keywordsJson = File.ReadAllText(keywordsPath);
         
         var characters = JsonConvert.DeserializeObject<CharactersJson>(charactersJson)?.data;
-        var entities = JsonConvert.DeserializeObject<EntitiesJson>(entitiesJson)?.data;
-        var actionCards = JsonConvert.DeserializeObject<ActionCardsJson>(actionCardsJson)?.data;
+        List<Entity>? entities;
+        List<ActionCard>? actionCards;
+        if (File.Exists(actionCardsPath))
+        {
+            // 旧格式：action_cards.json 与 entities.json 分开存放
+            var actionCardsJson = File.ReadAllText(actionCardsPath);
+            entities = JsonConvert.DeserializeObject<EntitiesJson>(entitiesJson)?.data;
+            actionCards = JsonConvert.DeserializeObject<ActionCardsJson>(actionCardsJson)?.data;
+        }
+        else
+        {
+            // 新格式：行动牌合并到 entities.json，且缺少 obtainable 字段，通过 shareId 推导
+            var merged = JsonConvert.DeserializeObject<MergedEntitiesJson>(entitiesJson)?.data;
+            if (merged == null)
+            {
+                Console.WriteLine($"  Failed to deserialize entities data.");
+                continue;
+            }
+            if (characters != null)
+            {
+                foreach (var character in characters)
+                {
+                    character.obtainable = character.shareId.HasValue;
+                }
+            }
+            bool IsActionCardType(string type) =>
+                type is "GCG_CARD_EVENT" or "GCG_CARD_MODIFY" or "GCG_CARD_ASSIST";
+
+            entities = merged
+                .Where(x => !IsActionCardType(x.type))
+                .Select(x => new Entity
+                {
+                    id = x.id,
+                    name = x.name,
+                    rawDescription = x.rawDescription ?? "",
+                    description = x.description ?? "",
+                    type = x.type,
+                    skills = x.skills ?? new List<Skill>(),
+                    category = x.category,
+                    hidden = x.hidden,
+                })
+                .ToList();
+            actionCards = merged
+                .Where(x => IsActionCardType(x.type))
+                .Select(x => new ActionCard
+                {
+                    id = x.id,
+                    name = x.name,
+                    rawDescription = x.rawDescription ?? "",
+                    description = x.description ?? "",
+                    type = x.type,
+                    tags = x.tags ?? Array.Empty<string>(),
+                    relatedCharacterId = x.relatedCharacterId,
+                    playCost = x.playCost ?? new List<Cost>(),
+                    skills = x.skills ?? new List<Skill>(),
+                    obtainable = x.shareId.HasValue,
+                })
+                .ToList();
+        }
         var keywords = JsonConvert.DeserializeObject<KeywordsJson>(keywordsJson)?.data;
         if (characters == null || entities == null || actionCards == null || keywords == null)
         {
